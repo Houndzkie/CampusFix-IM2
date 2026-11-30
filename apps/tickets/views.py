@@ -32,7 +32,6 @@ from apps.home.models import (
 )
 
 PRIORITY_CHOICES = ["low", "medium", "high", "urgent"]
-STATUS_CHOICES = ["pending", "in_progress", "finished"]
 MAX_PHOTO_COUNT = 5
 MAX_PHOTO_SIZE = 5 * 1024 * 1024
 PHOTO_FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
@@ -271,7 +270,6 @@ def ticket_detail_view(request, pk):
     comments = ticket.comments.select_related("author").order_by("created_at")
     history = ticket.status_history.select_related("changed_by").order_by("changed_at")
     photos = ticket.photos.all()
-    staff_users = User.objects.filter(role__in=MAINTENANCE_ROLES).order_by("full_name")
     issue_photos = ticket.photos.filter(photo_type="issue")
     proof_photos = ticket.photos.filter(photo_type="proof")
     existing_proof_count = proof_photos.count()
@@ -286,8 +284,6 @@ def ticket_detail_view(request, pk):
         "proof_photos": proof_photos,
         "existing_proof_count": existing_proof_count,
         "max_photo_count": MAX_PHOTO_COUNT,
-        "staff_users": staff_users,
-        "status_choices": STATUS_CHOICES,
         "unread_count": unread_count,
         "can_edit": (
             ticket.reporter == request.user
@@ -458,26 +454,28 @@ def update_status_view(request, pk):
     if ticket.status == "finished":
         messages.error(request, "Finished requests are read-only.")
         return redirect("tickets:ticket_detail", pk=pk)
+    if ticket.assigned_staff_id != request.user.pk:
+        messages.error(request, "You must take this request before finishing it.")
+        return redirect("tickets:ticket_detail", pk=pk)
+    if ticket.status != "in_progress":
+        messages.error(request, "Only in-progress requests can be finished.")
+        return redirect("tickets:ticket_detail", pk=pk)
 
     new_status = request.POST.get("new_status", "").strip()
     remarks = request.POST.get("remarks", "").strip()
-    assigned_staff_id = request.POST.get("assigned_staff_id", "").strip()
     proof_photos = request.FILES.getlist("proof_photos")
 
-    if new_status not in STATUS_CHOICES:
-        messages.error(request, "Invalid status.")
+    if new_status != "finished":
+        messages.error(request, "Only the Finish Request action can update this ticket.")
         return redirect("tickets:ticket_detail", pk=pk)
+    if not proof_photos:
+        messages.error(request, "At least one proof photo is required to finish this ticket.")
+        return redirect("tickets:ticket_detail", pk=pk)
+
     existing_proof_count = ticket.photos.filter(photo_type="proof").count()
     if existing_proof_count + len(proof_photos) > MAX_PHOTO_COUNT:
         messages.error(request, f"A ticket can have no more than {MAX_PHOTO_COUNT} proof photos.")
         return redirect("tickets:ticket_detail", pk=pk)
-    if proof_photos and new_status != "finished":
-        messages.error(request, "Proof photos can only be uploaded when finishing a request.")
-        return redirect("tickets:ticket_detail", pk=pk)
-    if new_status == "finished":
-        if existing_proof_count == 0 and not proof_photos:
-            messages.error(request, "At least one proof photo is required to finish this ticket.")
-            return redirect("tickets:ticket_detail", pk=pk)
 
     old_status = ticket.status
 
@@ -499,19 +497,8 @@ def update_status_view(request, pk):
             messages.error(request, "One or more proof photos are not valid images.")
             return redirect("tickets:ticket_detail", pk=pk)
 
-    # Assign staff if provided
-    if assigned_staff_id:
-        try:
-            staff = User.objects.get(pk=assigned_staff_id, role__in=MAINTENANCE_ROLES)
-            ticket.assigned_staff = staff
-        except User.DoesNotExist:
-            pass
-
-    ticket.status = new_status
-    if new_status == "finished":
-        ticket.completed_at = timezone.now()
-    else:
-        ticket.completed_at = None
+    ticket.status = "finished"
+    ticket.completed_at = timezone.now()
     ticket.save()
 
     for photo_file in validated_proofs:

@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import formats
 from io import BytesIO
 from PIL import Image
 
@@ -186,7 +187,7 @@ class TicketWorkflowTests(TestCase):
 		self.assertEqual(RepairRequest.objects.count(), 0)
 
 	def test_ticket_list_renders_status_label(self):
-		RepairRequest.objects.create(
+		ticket = RepairRequest.objects.create(
 			reporter=self.reporter,
 			room=self.room,
 			title="Work in progress",
@@ -201,6 +202,9 @@ class TicketWorkflowTests(TestCase):
 		self.assertEqual(response.status_code, 200)
 		self.assertContains(response, "In Progress")
 		self.assertContains(response, f"{self.building.building_name} / {self.room.room_name}")
+		self.assertContains(response, f'href="{reverse("tickets:ticket_detail", kwargs={"pk": ticket.request_id})}" class="btn btn-primary btn-sm"')
+		self.assertContains(response, formats.date_format(ticket.created_at, "M d, Y, g:i A"))
+		self.assertNotContains(response, 'class="ticket-title-link"')
 		self.assertNotContains(response, "Category")
 
 	def test_maintenance_staff_cannot_create_requests_or_see_new_ticket_links(self):
@@ -240,7 +244,7 @@ class TicketWorkflowTests(TestCase):
 		self.assertEqual(RepairRequest.objects.count(), 1)
 
 	def test_maintenance_staff_ticket_list_shows_only_unclaimed_pending_requests(self):
-		RepairRequest.objects.create(
+		available_ticket = RepairRequest.objects.create(
 			reporter=self.reporter,
 			room=self.room,
 			title="Available repair",
@@ -280,7 +284,10 @@ class TicketWorkflowTests(TestCase):
 		self.assertEqual(response.status_code, 200)
 		self.assertContains(response, "Available repair")
 		self.assertContains(response, "Unclaimed in-progress repair")
-		self.assertContains(response, "Take Request")
+		self.assertContains(response, "View")
+		self.assertNotContains(response, "Take Request")
+		self.assertContains(response, f'href="{reverse("tickets:ticket_detail", kwargs={"pk": available_ticket.request_id})}" class="btn btn-primary btn-sm"')
+		self.assertContains(response, formats.date_format(available_ticket.created_at, "M d, Y, g:i A"))
 		self.assertContains(response, self.reporter.full_name)
 		self.assertNotContains(response, "Claimed repair")
 		self.assertNotContains(response, "Finished repair")
@@ -360,7 +367,7 @@ class TicketWorkflowTests(TestCase):
 			active_response,
 			reverse("tickets:ticket_detail", kwargs={"pk": active.request_id}),
 		)
-		self.assertContains(active_response, "Open Request")
+		self.assertContains(active_response, "View")
 		self.assertContains(active_response, "In Progress")
 		self.assertNotContains(active_response, "Available for anyone")
 		self.assertNotContains(active_response, "Finished by me")
@@ -372,7 +379,7 @@ class TicketWorkflowTests(TestCase):
 		)
 		self.assertEqual(finished_response.status_code, 200)
 		self.assertContains(finished_response, "Finished by me")
-		self.assertContains(finished_response, "View Request")
+		self.assertContains(finished_response, "View")
 		self.assertNotContains(finished_response, "Taken by me")
 		self.assertNotContains(finished_response, "Finished by other staff")
 
@@ -441,6 +448,74 @@ class TicketWorkflowTests(TestCase):
 		self.assertRedirects(response, reverse("tickets:ticket_detail", kwargs={"pk": ticket.request_id}))
 		self.assertEqual(ticket.assigned_staff, self.staff)
 		self.assertEqual(ticket.status, "in_progress")
+		detail_response = self.client.get(
+			reverse("tickets:ticket_detail", kwargs={"pk": ticket.request_id})
+		)
+		self.assertContains(detail_response, 'id="formUpdateStatus"')
+		self.assertContains(detail_response, "Finish Request")
+		self.assertNotContains(detail_response, "Assign To")
+
+	def test_pending_ticket_cannot_be_finished_before_staff_takes_it(self):
+		ticket = RepairRequest.objects.create(
+			reporter=self.reporter,
+			room=self.room,
+			title="Pending repair",
+			description="Issue details",
+			priority="medium",
+			status="pending",
+		)
+		self.client.force_login(self.staff)
+		detail_url = reverse("tickets:ticket_detail", kwargs={"pk": ticket.request_id})
+
+		detail_response = self.client.get(detail_url)
+		self.assertContains(detail_response, "Take Request")
+		self.assertNotContains(detail_response, 'id="formUpdateStatus"')
+
+		response = self.client.post(
+			reverse("tickets:update_status", kwargs={"pk": ticket.request_id}),
+			{"new_status": "finished"},
+			follow=True,
+		)
+
+		ticket.refresh_from_db()
+		self.assertContains(response, "You must take this request before finishing it.")
+		self.assertEqual(ticket.status, "pending")
+		self.assertIsNone(ticket.assigned_staff)
+
+	def test_only_assigned_staff_can_finish_an_in_progress_ticket(self):
+		other_staff = User.objects.create_user(
+			school_id="staff-other",
+			email="staff-other@example.edu",
+			full_name="Other Staff",
+			password="test-password",
+			role="maintenance_staff",
+			is_staff=True,
+		)
+		ticket = RepairRequest.objects.create(
+			reporter=self.reporter,
+			assigned_staff=other_staff,
+			room=self.room,
+			title="Assigned repair",
+			description="Issue details",
+			priority="medium",
+			status="in_progress",
+		)
+		self.client.force_login(self.staff)
+
+		response = self.client.post(
+			reverse("tickets:update_status", kwargs={"pk": ticket.request_id}),
+			{
+				"new_status": "finished",
+				"proof_photos": [self.issue_photo("proof.jpg")],
+			},
+			follow=True,
+		)
+
+		ticket.refresh_from_db()
+		self.assertContains(response, "You must take this request before finishing it.")
+		self.assertEqual(ticket.status, "in_progress")
+		self.assertEqual(ticket.assigned_staff, other_staff)
+		self.assertFalse(ticket.photos.filter(photo_type="proof").exists())
 
 	def test_maintenance_staff_cannot_take_a_request_that_is_not_pending_and_unassigned(self):
 		ticket = RepairRequest.objects.create(
@@ -506,7 +581,7 @@ class TicketWorkflowTests(TestCase):
 
 		response = self.client.post(
 			reverse("tickets:update_status", kwargs={"pk": ticket.request_id}),
-			{"new_status": "finished", "assigned_staff_id": str(self.staff.user_id)},
+			{"new_status": "finished"},
 			follow=True,
 		)
 
@@ -514,7 +589,7 @@ class TicketWorkflowTests(TestCase):
 		self.assertEqual(ticket.status, "in_progress")
 		self.assertContains(response, "At least one proof photo is required")
 
-	def test_proof_upload_control_is_hidden_until_staff_selects_finished(self):
+	def test_assigned_staff_sees_finish_button_and_required_proof_upload(self):
 		ticket = RepairRequest.objects.create(
 			reporter=self.reporter,
 			room=self.room,
@@ -531,9 +606,12 @@ class TicketWorkflowTests(TestCase):
 		)
 
 		self.assertEqual(response.status_code, 200)
-		self.assertContains(response, 'id="finishProofUpload" data-finish-proof hidden')
+		self.assertContains(response, 'id="formUpdateStatus"')
+		self.assertContains(response, "Finish Request")
 		self.assertContains(response, 'data-photo-max="5"')
 		self.assertContains(response, 'data-photo-existing="0"')
+		self.assertNotContains(response, "Assign To")
+		self.assertNotContains(response, 'id="selectNewStatus"')
 
 	def test_proof_upload_is_rejected_unless_marking_request_finished(self):
 		ticket = RepairRequest.objects.create(
@@ -559,7 +637,7 @@ class TicketWorkflowTests(TestCase):
 		ticket.refresh_from_db()
 		self.assertContains(
 			response,
-			"Proof photos can only be uploaded when finishing a request.",
+			"Only the Finish Request action can update this ticket.",
 		)
 		self.assertEqual(ticket.status, "in_progress")
 		self.assertFalse(ticket.photos.filter(photo_type="proof").exists())
@@ -631,7 +709,6 @@ class TicketWorkflowTests(TestCase):
 			reverse("tickets:update_status", kwargs={"pk": ticket.request_id}),
 			{
 				"new_status": "finished",
-				"assigned_staff_id": str(self.staff.user_id),
 				"proof_photos": [self.issue_photo("proof-1.jpg"), self.issue_photo("proof-2.jpg")],
 			},
 		)
@@ -662,7 +739,7 @@ class TicketWorkflowTests(TestCase):
 		response = self.client.post(
 			reverse("tickets:update_status", kwargs={"pk": ticket.request_id}),
 			{
-				"new_status": "in_progress",
+				"new_status": "finished",
 				"proof_photos": [
 					self.issue_photo("proof-new-1.jpg"),
 					self.issue_photo("proof-new-2.jpg"),

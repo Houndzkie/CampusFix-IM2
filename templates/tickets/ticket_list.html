@@ -52,16 +52,14 @@
           <th>Status</th>
           <th>Submitted</th>
           {% if is_admin or is_maintenance_staff %}<th>Reporter</th>{% endif %}
-          {% if is_maintenance_staff %}<th>Action</th>{% endif %}
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
         {% for ticket in tickets %}
         <tr id="rowTicket{{ forloop.counter }}">
           <td>
-            <a href="{% url 'tickets:ticket_detail' ticket.request_id %}" class="ticket-title-link" id="linkTicket{{ forloop.counter }}">
-              {{ ticket.title }}
-            </a>
+            {{ ticket.title }}
           </td>
           <td>{{ ticket.room.building.building_name }} / {{ ticket.room.room_name }}</td>
           <td><span class="badge-priority badge-{{ ticket.priority }}">{{ ticket.priority }}</span></td>
@@ -70,24 +68,13 @@
               {% if ticket.status == "in_progress" %}In Progress{% elif ticket.status == "finished" %}Finished{% else %}{{ ticket.status|title }}{% endif %}
             </span>
           </td>
-          <td>{{ ticket.created_at|date:"M d, Y" }}</td>
+          <td>{{ ticket.created_at|date:"M d, Y, g:i A" }}</td>
           {% if is_admin or is_maintenance_staff %}
           <td>{{ ticket.reporter.full_name }}</td>
           {% endif %}
-          {% if is_maintenance_staff %}
           <td>
-            {% if is_available_tab %}
-            <form method="post" action="{% url 'tickets:take_ticket' ticket.request_id %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-primary btn-sm">Take Request</button>
-            </form>
-            {% else %}
-            <a href="{% url 'tickets:ticket_detail' ticket.request_id %}" class="btn btn-secondary btn-sm">
-              {% if is_finished_tab %}View Request{% else %}Open Request{% endif %}
-            </a>
-            {% endif %}
+            <a href="{% url 'tickets:ticket_detail' ticket.request_id %}" class="btn btn-primary btn-sm" id="btnViewTicket{{ forloop.counter }}">View</a>
           </td>
-          {% endif %}
         </tr>
         {% endfor %}
       </tbody>

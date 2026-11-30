@@ -189,67 +189,49 @@
       {% if request.user.role in "admin maintenance_staff" %}
       {% if ticket.status != "finished" %}
       <div class="sidebar-panel" id="panelStatusUpdate">
-        <h3>⚙️ Update Status</h3>
-        {% if not ticket.assigned_staff or ticket.assigned_staff.user_id == request.user.user_id %}
         {% if can_take %}
+        <h3>Take Request</h3>
         <form method="post" action="{% url 'tickets:take_ticket' ticket.request_id %}" id="formTakeTicket" style="margin-bottom:.75rem;">
           {% csrf_token %}
           <button type="submit" class="btn btn-primary" style="width:100%;" id="btnTakeTicket">
             Take Request
           </button>
         </form>
-        {% endif %}
+        <p style="color:var(--color-text-muted);font-size:.88rem;">Taking this request assigns it to you and starts the repair.</p>
+        {% elif ticket.assigned_staff and ticket.assigned_staff.user_id == request.user.user_id and ticket.status == "in_progress" %}
+        <h3>Finish Request</h3>
         <form method="post" enctype="multipart/form-data" action="{% url 'tickets:update_status' ticket.request_id %}" id="formUpdateStatus">
           {% csrf_token %}
-
-          <div class="form-group">
-            <label for="selectNewStatus">New Status</label>
-            <select id="selectNewStatus" name="new_status" data-status-select required>
-              {% for s in status_choices %}
-              <option value="{{ s }}" {% if s == ticket.status %}selected{% endif %}>{{ s|title }}</option>
-              {% endfor %}
-            </select>
-          </div>
+          <input type="hidden" name="new_status" value="finished">
 
           <div class="form-group" style="margin-top:.75rem;">
-            <label for="selectAssignedStaff">Assign To</label>
-            <select id="selectAssignedStaff" name="assigned_staff_id">
-              <option value="">— Keep Current —</option>
-              {% for staff in staff_users %}
-              <option value="{{ staff.user_id }}"
-                {% if ticket.assigned_staff and ticket.assigned_staff.user_id == staff.user_id %}selected{% endif %}>
-                {{ staff.full_name }} ({{ staff.role }})
-              </option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <div class="form-group" style="margin-top:.75rem;">
-            <label for="inputRemarks">Remarks</label>
+            <label for="inputRemarks">Completion Notes (Optional)</label>
             <textarea id="inputRemarks" name="remarks" rows="3"
-                      placeholder="Optional notes about this update…"></textarea>
+                      placeholder="Add notes about the completed repair…"></textarea>
           </div>
 
-          <div id="finishProofUpload" data-finish-proof hidden>
-            <div class="form-group" style="margin-top:.75rem;">
-              <div class="photo-upload" data-photo-upload>
-                <label for="inputProofPhotos">Completion Proof Photos</label>
-                <input type="file" id="inputProofPhotos" name="proof_photos" accept="image/*" multiple
-                       data-photo-input data-photo-max="{{ max_photo_count }}"
-                       data-photo-existing="{{ existing_proof_count }}">
-                <small style="color:var(--color-text-muted);">Required to finish the ticket. Up to {{ max_photo_count }} JPG, PNG, or WEBP images per ticket.</small>
-                <div class="photo-preview-grid" data-photo-preview></div>
-                <p class="photo-upload-error" data-photo-error role="alert" aria-live="polite"></p>
-              </div>
+          <div class="form-group" style="margin-top:.75rem;">
+            <div class="photo-upload" data-photo-upload>
+              <label for="inputProofPhotos">Completion Proof Photos</label>
+              <input type="file" id="inputProofPhotos" name="proof_photos" accept="image/jpeg,image/png,image/webp" multiple
+                     data-photo-input data-photo-max="{{ max_photo_count }}"
+                     data-photo-existing="{{ existing_proof_count }}">
+              <small style="color:var(--color-text-muted);">Upload at least one photo to finish this request. Up to {{ max_photo_count }} JPG, PNG, or WEBP photos total.</small>
+              <div class="photo-preview-grid" data-photo-preview></div>
+              <p class="photo-upload-error" data-photo-error role="alert" aria-live="polite"></p>
             </div>
           </div>
 
           <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem;" id="btnUpdateStatus">
-            Save Update
+            Finish Request
           </button>
         </form>
+        {% elif ticket.assigned_staff %}
+        <h3>Request In Progress</h3>
+        <p style="color:var(--color-text-muted);font-size:.88rem;">This request is assigned to {{ ticket.assigned_staff.full_name }}.</p>
         {% else %}
-        <p style="color:var(--color-text-muted);font-size:.88rem;">This request is assigned to another maintenance staff member.</p>
+        <h3>Request Pending</h3>
+        <p style="color:var(--color-text-muted);font-size:.88rem;">Take this request before updating its status.</p>
         {% endif %}
       </div>
       {% endif %}

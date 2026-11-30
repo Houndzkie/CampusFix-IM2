@@ -75,16 +75,13 @@
                     <tbody>
                         {% for ticket in available_requests %}
                         <tr>
-                            <td><a href="{% url 'tickets:ticket_detail' ticket.request_id %}" class="ticket-title-link">{{ ticket.title }}</a></td>
+                            <td>{{ ticket.title }}</td>
                             <td>{{ ticket.room.building.building_name }} / {{ ticket.room.room_name }}</td>
                             <td><span class="badge-priority badge-{{ ticket.priority }}">{{ ticket.priority|title }}</span></td>
                             <td>{{ ticket.reporter.full_name }}</td>
                             <td>{{ ticket.created_at|date:"M d, Y" }}</td>
                             <td>
-                                <form method="post" action="{% url 'tickets:take_ticket' ticket.request_id %}">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-primary btn-sm">Take Request</button>
-                                </form>
+                                <a href="{% url 'tickets:ticket_detail' ticket.request_id %}" class="btn btn-primary btn-sm">View</a>
                             </td>
                         </tr>
                         {% endfor %}

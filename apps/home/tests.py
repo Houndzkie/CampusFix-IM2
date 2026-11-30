@@ -46,7 +46,7 @@ class MaintenanceDashboardTests(TestCase):
             room_name="201",
             floor_number=2,
         )
-        RepairRequest.objects.create(
+        available_ticket = RepairRequest.objects.create(
             reporter=reporter,
             room=room,
             title="Available light repair",
@@ -86,6 +86,8 @@ class MaintenanceDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Available light repair")
         self.assertContains(response, "Unclaimed in-progress repair")
-        self.assertContains(response, "Take Request")
+        self.assertContains(response, "View")
+        self.assertContains(response, f'href="{reverse("tickets:ticket_detail", kwargs={"pk": available_ticket.request_id})}" class="btn btn-primary btn-sm">View</a>')
+        self.assertNotContains(response, "Take Request")
         self.assertNotContains(response, "Claimed repair")
         self.assertNotContains(response, "Finished repair")
