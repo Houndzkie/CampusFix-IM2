@@ -14,6 +14,96 @@ CampusFix is a Django-based campus facility repair management system for reporti
 - User profiles and account settings
 - Django administration interface
 
+## Project Context for Presentation
+
+### Problem Statement
+
+Campus facilities often receive repair reports through disconnected messages or manual records, making it difficult to identify the issue location, assign responsibility, monitor progress, and preserve an audit trail. CampusFix provides one role-based web system for submitting, assigning, tracking, and completing campus repair requests.
+
+### Project Objectives
+
+- Centralize repair requests in a searchable and trackable database
+- Reduce reporting ambiguity by linking each ticket to a building, room, reporter, and supporting photo
+- Separate responsibilities for students, faculty, maintenance staff, and administrators
+- Record ticket status changes, comments, completion proof, and notifications
+- Demonstrate practical Django ORM queries, including table JOINs and a SUBQUERY
+
+### Intended Users and Roles
+
+| Role | Main permissions |
+|---|---|
+| Student / Faculty | Register and log in, submit repair requests, upload issue photos, view and edit pending requests, comment, and receive status notifications |
+| Maintenance Staff | View available requests, take a request, change it to in progress, upload completion photos, finish it, and view assigned task statistics |
+| Administrator | View all tickets and reports, manage application data through Django Admin, and access staff workflows |
+
+### Repair Request Workflow
+
+1. A student or faculty reporter registers and logs in.
+2. The reporter creates a ticket by selecting a building and room, entering a title and description, choosing a priority, and uploading at least one issue photo.
+3. The ticket begins with a `pending` status.
+4. Maintenance staff take an available ticket, which changes it to `in_progress` and assigns the staff member.
+5. The staff member uploads one to five completion proof photos and finishes the ticket.
+6. The system records the status history and sends an in-app notification to the reporter.
+7. Finished tickets become read-only, while comments, photos, status history, and notifications remain available for review.
+
+### Core Database Entities
+
+| Table | Purpose | Important relationships |
+|---|---|---|
+| `user` | Custom Django user account | Has roles, profiles, reported requests, assigned requests, comments, and notifications |
+| `user_profile` | Contact and account profile details | One-to-one with `user` |
+| `building` | Campus building record | Contains many rooms |
+| `room` | Specific campus room | Belongs to a building and contains many repair requests |
+| `repair_request` | Main maintenance ticket | Belongs to a reporter and room; may be assigned to maintenance staff |
+| `request_photo` | Issue or completion proof image | Belongs to a repair request |
+| `request_comment` | Discussion entry | Belongs to a ticket and was authored by a user |
+| `status_history` | Ticket audit trail | Records old status, new status, staff member, remarks, and time |
+| `notification` | In-app status update | Belongs to a user and repair request |
+
+### JOIN and SUBQUERY Demonstration
+
+The project demonstrates a Django ORM JOIN in the ticket list:
+
+- `RepairRequest` is combined with `reporter`, `assigned_staff`, `room`, and `room__building`
+- `select_related()` generates SQL JOIN operations
+- The result lets the interface display the reporter, assignee, room, and building without separate queries for each related record
+
+The project demonstrates a SUBQUERY in the Active Reporters report:
+
+- The inner query selects `reporter_id` values from repair requests whose status is `pending` or `in_progress`
+- `Subquery(...)` supplies those IDs to an outer `User` query
+- `IN (SELECT ...)` limits the report to users with active repair requests
+- `Count()` with a status filter calculates the number of active tickets reported by each user
+- The report is restricted to Django staff or superuser accounts
+
+### Main Technical Features
+
+- Django 6 with vertical feature apps and a custom `User` model
+- Supabase PostgreSQL in hosted mode and SQLite for local development
+- Server-rendered HTML templates with CSS and JavaScript
+- Authentication and role-based authorization
+- File upload validation for JPEG, PNG, and WEBP images
+- Cascading building-to-room selection
+- In-app notifications and status audit history
+- Django ORM `select_related()`, filtering, aggregation, and subqueries
+
+### Suggested Presentation Slide Outline
+
+1. Title and student information
+2. Project title and problem statement
+3. Objectives and intended users
+4. System architecture: Django, templates, SQLite/Supabase PostgreSQL
+5. Role-based features
+6. Database entity relationships
+7. Demonstration: registration and ticket submission
+8. Demonstration: staff assignment and completion
+9. JOIN implementation and generated SQL
+10. SUBQUERY implementation and generated SQL
+11. Notifications, status history, and Django Admin
+12. Challenges, limitations, and conclusion
+
+For a spoken demonstration, use `progress/VIDEO_DEMO_SCRIPT.md`. The source screenshots are in `DANO_FINAL_PROJECT/APPLICATION_SCREENSHOTS/`.
+
 ## Technology Stack
 
 - Python
@@ -27,7 +117,7 @@ CampusFix is a Django-based campus facility repair management system for reporti
 
 ```text
 apps/
-  home/             Custom user and core repair models
+  home/             Custom user and core repair models; dashboard
   login/            Authentication
   register/         Account registration
   profile/          User profiles
