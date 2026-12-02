@@ -1,7 +1,9 @@
+from datetime import timedelta
 from django.test import TestCase
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import formats
+from django.utils import timezone
 from io import BytesIO
 from PIL import Image
 
@@ -61,6 +63,28 @@ class TicketWorkflowTests(TestCase):
 			room_name="101",
 			floor_number=1,
 		)
+
+	def create_priority_requests(self):
+		requests = (
+			("Urgent oldest", "urgent", 7),
+			("Urgent newer", "urgent", 2),
+			("High priority", "high", 20),
+			("Medium priority", "medium", 30),
+			("Low priority", "low", 365),
+		)
+		for title, priority, days_ago in requests:
+			ticket = RepairRequest.objects.create(
+				reporter=self.reporter,
+				room=self.room,
+				title=title,
+				description="Issue details",
+				priority=priority,
+				status="pending",
+			)
+			RepairRequest.objects.filter(pk=ticket.pk).update(
+				created_at=timezone.now() - timedelta(days=days_ago),
+			)
+
 	def test_primary_navigation_is_available_from_profile(self):
 		self.client.force_login(self.reporter)
 
@@ -206,6 +230,64 @@ class TicketWorkflowTests(TestCase):
 		self.assertContains(response, formats.date_format(ticket.created_at, "M d, Y, g:i A"))
 		self.assertNotContains(response, 'class="ticket-title-link"')
 		self.assertNotContains(response, "Category")
+
+	def test_ticket_list_sorts_priority_then_oldest_first(self):
+		self.create_priority_requests()
+		self.client.force_login(self.reporter)
+
+		response = self.client.get(reverse("tickets:ticket_list"))
+
+		self.assertEqual(
+			list(response.context["tickets"].values_list("title", flat=True)),
+			[
+				"Urgent oldest",
+				"Urgent newer",
+				"High priority",
+				"Medium priority",
+				"Low priority",
+			],
+		)
+
+	def test_maintenance_home_queue_sorts_priority_then_oldest_first(self):
+		self.create_priority_requests()
+		self.client.force_login(self.staff)
+
+		response = self.client.get(reverse("home:home"))
+
+		self.assertEqual(
+			list(response.context["available_requests"].values_list("title", flat=True)),
+			[
+				"Urgent oldest",
+				"Urgent newer",
+				"High priority",
+				"Medium priority",
+				"Low priority",
+			],
+		)
+
+	def test_admin_ticket_list_sorts_priority_then_oldest_first(self):
+		self.create_priority_requests()
+		admin_user = User.objects.create_superuser(
+			school_id="admin-sort",
+			email="admin-sort@example.edu",
+			full_name="Admin Sort",
+			password="test-password",
+		)
+		self.client.force_login(admin_user)
+
+		response = self.client.get(reverse("admin:home_repairrequest_changelist"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(
+			[ticket.title for ticket in response.context["cl"].result_list],
+			[
+				"Urgent oldest",
+				"Urgent newer",
+				"High priority",
+				"Medium priority",
+				"Low priority",
+			],
+		)
 
 	def test_maintenance_staff_cannot_create_requests_or_see_new_ticket_links(self):
 		ticket = RepairRequest.objects.create(

@@ -9,6 +9,7 @@ CampusFix is a Django-based campus facility repair management system for reporti
 - Repair request submission with room and building details
 - Request photos and comments
 - Request priorities and status tracking
+- Ticket lists sort urgent requests first, then oldest-first within each priority
 - Maintenance staff assignment and ticket workflow
 - Notifications for request updates
 - User profiles and account settings

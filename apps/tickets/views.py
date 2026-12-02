@@ -30,6 +30,7 @@ from apps.home.models import (
     StatusHistory,
     User,
 )
+from apps.home.querysets import order_repair_requests
 
 PRIORITY_CHOICES = ["low", "medium", "high", "urgent"]
 MAX_PHOTO_COUNT = 5
@@ -65,7 +66,7 @@ def ticket_list_view(request):
     if is_admin:
         tickets = RepairRequest.objects.select_related(
             "reporter", "assigned_staff", "room__building"
-        ).order_by("-created_at")
+        )
     elif is_maintenance_staff:
         selected_tab = request.GET.get("tab", "available")
         if selected_tab not in ("available", "active", "finished"):
@@ -95,11 +96,12 @@ def ticket_list_view(request):
             tab_title = "Finished Requests"
             empty_title = "No finished requests"
             empty_description = "Requests you finish will be available here to view."
-        tickets = tickets.order_by("-created_at")
     else:
         tickets = RepairRequest.objects.filter(reporter=user).select_related(
             "room__building"
-        ).order_by("-created_at")
+        )
+
+    tickets = order_repair_requests(tickets)
 
     unread_count = Notification.objects.filter(user=user, is_read=False).count()
 

@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
+from .querysets import repair_request_ordering
 from .models import (
     Building, Notification, RepairRequest,
     RequestComment, RequestPhoto, Room, StatusHistory, User, UserProfile,
@@ -48,6 +49,9 @@ class RepairRequestAdmin(admin.ModelAdmin):
     list_display = ("title", "reporter", "room", "priority", "status", "created_at")
     list_filter = ("status", "priority", "room")
     search_fields = ("title", "description")
+
+    def get_ordering(self, request):
+        return repair_request_ordering()
 
 
 @admin.register(RequestPhoto)

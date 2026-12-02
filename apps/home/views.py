@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 from apps.home.models import Notification, RepairRequest
+from apps.home.querysets import order_repair_requests
 
 
 @login_required(login_url="login:login")
@@ -16,10 +17,12 @@ def home_view(request):
         in_progress = RepairRequest.objects.filter(status="in_progress").count()
         resolved = RepairRequest.objects.filter(status="finished").count()
     elif user.role == "maintenance_staff":
-        available_requests = RepairRequest.objects.filter(
-            status__in=RepairRequest.ACTIVE_STATUSES,
-            assigned_staff__isnull=True,
-        ).select_related("reporter", "room__building").order_by("-created_at")
+        available_requests = order_repair_requests(
+            RepairRequest.objects.filter(
+                status__in=RepairRequest.ACTIVE_STATUSES,
+                assigned_staff__isnull=True,
+            ).select_related("reporter", "room__building")
+        )
         total_tickets = RepairRequest.objects.count()
         open_tickets = RepairRequest.objects.filter(status="pending").count()
         in_progress = RepairRequest.objects.filter(
