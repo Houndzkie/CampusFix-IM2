@@ -33,6 +33,11 @@
             {% if user.is_authenticated and user.role != "maintenance_staff" %}
             <a href="{% url 'tickets:ticket_create' %}" class="citu-primary-nav-link citu-primary-nav-cta"{% if request.resolver_match.app_name == 'tickets' and request.resolver_match.url_name == 'ticket_create' %} aria-current="page"{% endif %}>＋ New Ticket</a>
             {% endif %}
+            {% if user.is_active and user.is_staff %}
+            {% if user.is_superuser or user.role == "admin" %}
+            <a href="{% url 'admin:index' %}" class="citu-primary-nav-link citu-primary-nav-cta" id="btnAdminDashboard">⚙️ Admin Dashboard</a>
+            {% endif %}
+            {% endif %}
             {% block nav_actions %}{% endblock %}
             <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Toggle light/dark mode">
                 <span class="theme-toggle-icon" aria-hidden="true">🌙</span>

@@ -91,3 +91,52 @@ class MaintenanceDashboardTests(TestCase):
         self.assertNotContains(response, "Take Request")
         self.assertNotContains(response, "Claimed repair")
         self.assertNotContains(response, "Finished repair")
+
+
+class AdminDashboardAccessTests(TestCase):
+    def test_superuser_sees_admin_dashboard_link_and_shared_theme_toggle(self):
+        admin_user = User.objects.create_superuser(
+            school_id="admin-dashboard",
+            email="admin-dashboard@example.edu",
+            full_name="CampusFix Admin",
+            password="test-password",
+        )
+        self.client.force_login(admin_user)
+
+        dashboard_response = self.client.get(reverse("home:home"))
+        admin_response = self.client.get(reverse("admin:index"))
+
+        self.assertContains(
+            dashboard_response,
+            f'href="{reverse("admin:index")}" class="citu-primary-nav-link citu-primary-nav-cta" id="btnAdminDashboard"',
+        )
+        self.assertLess(
+            dashboard_response.content.index(b'id="btnAdminDashboard"'),
+            dashboard_response.content.index(b'id="themeToggle"'),
+        )
+        for page_url in (
+            reverse("tickets:ticket_list"),
+            reverse("profile:profile"),
+            reverse("user_settings:settings"),
+        ):
+            with self.subTest(page_url=page_url):
+                self.assertContains(
+                    self.client.get(page_url),
+                    'id="btnAdminDashboard"',
+                )
+        self.assertContains(admin_response, 'id="adminThemeToggle"')
+        self.assertContains(admin_response, "js/admin/admin-theme.js")
+
+    def test_regular_user_does_not_see_admin_dashboard_link(self):
+        reporter = User.objects.create_user(
+            school_id="reporter-dashboard",
+            email="reporter-dashboard@example.edu",
+            full_name="CampusFix Reporter",
+            password="test-password",
+            role="student",
+        )
+        self.client.force_login(reporter)
+
+        response = self.client.get(reverse("home:home"))
+
+        self.assertNotContains(response, 'id="btnAdminDashboard"')

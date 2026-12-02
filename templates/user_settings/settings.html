@@ -35,6 +35,39 @@
 
             <button type="submit" class="btn-citu-primary">Save Settings</button>
         </form>
+
+        <section class="password-section" aria-labelledby="password-section-title">
+            <h2 id="password-section-title">Change Password</h2>
+            <p class="password-section-desc">
+                Enter your current password, then confirm your new password.
+                If you forgot your password, contact your school administrator.
+            </p>
+
+            <form method="POST" class="password-form">
+                {% csrf_token %}
+
+                {% if password_form.non_field_errors %}
+                    <div class="alert-error">{{ password_form.non_field_errors }}</div>
+                {% endif %}
+
+                {% for field in password_form %}
+                    <div class="form-group">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="password-help">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <p class="password-field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" name="change_password" value="1" class="btn-citu-primary">
+                    Update Password
+                </button>
+            </form>
+        </section>
     </div>
 </div>
 {% endblock %}

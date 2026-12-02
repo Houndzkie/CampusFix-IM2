@@ -12,7 +12,8 @@ CampusFix is a Django-based campus facility repair management system for reporti
 - Maintenance staff assignment and ticket workflow
 - Notifications for request updates
 - User profiles and account settings
-- Django administration interface
+- Self-service password changes with current-password verification and confirmation
+- Django's built-in Admin dashboard for managing registered application data, themed to match CampusFix
 
 ## Project Context for Presentation
 
@@ -189,6 +190,8 @@ Open:
 - Login: http://127.0.0.1:8000/login/
 - Django admin: http://127.0.0.1:8000/admin/
 
+Sign in through the regular CampusFix login page. Active staff accounts with the administrator role and superusers see an **Admin Dashboard** shortcut beside **New Ticket**. If an unauthenticated user opens `/admin/`, they are sent to the regular login page first.
+
 ## Database Configuration
 
 By default, CampusFix uses the local `campusfix.sqlite3` database.
@@ -228,6 +231,7 @@ Application screenshots are available in:
 
 - `DANO_FINAL_PROJECT/APPLICATION_SCREENSHOTS/`
 - `progress/APPLICATION_SCREENSHOTS/`
+
 
 ## Running Tests
 

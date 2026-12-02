@@ -1,0 +1,307 @@
+html[data-theme="light"],
+:root {
+    --primary: #800000;
+    --secondary: #5c0000;
+    --accent: #ffc72c;
+    --primary-fg: #ffffff;
+    --body-fg: #1e293b;
+    --body-bg: #f8fafc;
+    --body-quiet-color: #64748b;
+    --body-medium-color: #475569;
+    --body-loud-color: #1e293b;
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --header-bg: #800000;
+    --header-link-color: #ffffff;
+    --breadcrumbs-fg: #ffffff;
+    --breadcrumbs-link-fg: #ffc72c;
+    --breadcrumbs-bg: #5c0000;
+    --link-fg: #800000;
+    --link-hover-color: #5c0000;
+    --link-selected-fg: #5c0000;
+    --hairline-color: #e2e8f0;
+    --border-color: #e2e8f0;
+    --error-fg: #b91c1c;
+    --message-success-bg: #f0fdf4;
+    --message-warning-bg: #fff8db;
+    --message-error-bg: #fef2f2;
+    --darkened-bg: #f7f8ff;
+    --selected-bg: #fff8db;
+    --selected-row: #fff8db;
+    --button-fg: #ffffff;
+    --button-bg: #800000;
+    --button-hover-bg: #5c0000;
+    --default-button-bg: #800000;
+    --default-button-hover-bg: #5c0000;
+    --close-button-bg: #64748b;
+    --close-button-hover-bg: #475569;
+    --delete-button-bg: #b91c1c;
+    --delete-button-hover-bg: #991b1b;
+    --object-tools-fg: #ffffff;
+    --object-tools-bg: #800000;
+    --object-tools-hover-bg: #5c0000;
+    --font-family-primary: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    --primary: #1e293b;
+    --secondary: #111827;
+    --accent: #ffc72c;
+    --primary-fg: #ffffff;
+    --body-fg: #f8fafc;
+    --body-bg: #111827;
+    --body-quiet-color: #cbd5e1;
+    --body-medium-color: #e2e8f0;
+    --body-loud-color: #f8fafc;
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --header-bg: #1e293b;
+    --header-link-color: #ffffff;
+    --breadcrumbs-fg: #e2e8f0;
+    --breadcrumbs-link-fg: #ffc72c;
+    --breadcrumbs-bg: #1e293b;
+    --link-fg: #fbbf24;
+    --link-hover-color: #ffc72c;
+    --link-selected-fg: #ffc72c;
+    --hairline-color: #475569;
+    --border-color: #475569;
+    --error-fg: #fca5a5;
+    --message-success-bg: #12321f;
+    --message-warning-bg: #422006;
+    --message-error-bg: #451a1a;
+    --darkened-bg: #1f2937;
+    --selected-bg: #334155;
+    --selected-row: #334155;
+    --button-bg: #800000;
+    --button-hover-bg: #5c0000;
+    --default-button-bg: #800000;
+    --default-button-hover-bg: #5c0000;
+    --object-tools-bg: #800000;
+    --object-tools-hover-bg: #5c0000;
+    color-scheme: dark;
+}
+
+body {
+    background: var(--body-bg);
+    color: var(--body-fg);
+    font-family: var(--font-family-primary);
+}
+
+#header {
+    background: linear-gradient(90deg, #400000 0%, #800000 70%, #9e1b32 100%);
+    border-bottom: 4px solid #ffc72c;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] #header {
+    background: linear-gradient(90deg, #1e293b 0%, #111827 100%);
+}
+
+#branding h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+#branding h1 a:link,
+#branding h1 a:visited {
+    color: #ffffff;
+}
+
+#branding h1 span {
+    color: #ffc72c;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+#user-tools,
+#user-tools a:link,
+#user-tools a:visited {
+    color: #ffffff;
+}
+
+#user-tools a:hover {
+    color: #ffc72c;
+}
+
+div.breadcrumbs {
+    background: #5c0000;
+    border-bottom: 1px solid rgba(255, 199, 44, 0.35);
+}
+
+html[data-theme="dark"] div.breadcrumbs {
+    background: #1e293b;
+}
+
+div.breadcrumbs a {
+    color: #ffc72c;
+}
+
+#content h1,
+#content h2,
+#content h3 {
+    color: var(--body-loud-color);
+    font-weight: 700;
+}
+
+.module,
+#content-related .module {
+    background: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px -8px rgba(64, 0, 0, 0.12);
+    overflow: hidden;
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+    background: var(--darkened-bg);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--body-loud-color);
+    font-weight: 700;
+}
+
+#nav-sidebar {
+    background: var(--body-bg);
+    border-right: 1px solid var(--border-color);
+}
+
+#nav-sidebar .current-model {
+    background: var(--selected-bg);
+}
+
+#nav-sidebar .current-model a,
+#nav-sidebar .current-app .section {
+    color: var(--link-fg);
+    font-weight: 700;
+}
+
+#nav-sidebar a:hover,
+#nav-sidebar .current-model a:hover {
+    background: var(--darkened-bg);
+    color: var(--link-hover-color);
+}
+
+table thead th {
+    background: var(--darkened-bg);
+    color: var(--body-loud-color);
+}
+
+table tbody tr:nth-child(even) {
+    background: var(--darkened-bg);
+}
+
+table tbody tr:hover {
+    background: var(--selected-bg);
+}
+
+#changelist-filter h2 {
+    background: var(--primary);
+    color: var(--primary-fg);
+}
+
+#changelist-filter li.selected a {
+    color: var(--link-fg);
+    font-weight: 700;
+}
+
+input,
+textarea,
+select,
+.selector select {
+    background-color: var(--body-bg);
+    border-color: var(--border-color);
+    border-radius: 6px;
+    color: var(--body-fg);
+    font-family: var(--font-family-primary);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #800000;
+    box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.14);
+    outline: none;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+    background: var(--button-bg);
+    border-radius: 6px;
+    color: var(--button-fg);
+    font-weight: 650;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.submit-row input:hover,
+a.button:hover {
+    background: var(--button-hover-bg);
+}
+
+.button.default,
+input.default,
+.submit-row input.default {
+    background: linear-gradient(180deg, #800000 0%, #5c0000 100%);
+}
+
+.deletelink,
+input.deletelink {
+    background: var(--delete-button-bg);
+}
+
+.deletelink:hover,
+input.deletelink:hover {
+    background: var(--delete-button-hover-bg);
+}
+
+.object-tools a:link,
+.object-tools a:visited {
+    background: var(--object-tools-bg);
+    border-radius: 6px;
+}
+
+.object-tools a:hover {
+    background: var(--object-tools-hover-bg);
+}
+
+.campusfix-theme-toggle {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-inline-start: 0.5rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--header-link-color);
+    cursor: pointer;
+    font-family: var(--font-family-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.campusfix-theme-toggle:hover,
+.campusfix-theme-toggle:focus-visible {
+    background: rgba(255, 255, 255, 0.22);
+    outline: 2px solid #ffc72c;
+    outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+    #header {
+        padding: 0.75rem 1rem;
+    }
+
+    #branding h1 {
+        font-size: 1.1rem;
+    }
+}

@@ -77,3 +77,59 @@
 {
     margin-top: 1.5rem;
 }
+
+.password-section
+{
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.password-section h2
+{
+    color: var(--citu-maroon-deep);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.password-section-desc
+{
+    margin: 0.4rem 0 1.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+.password-form .form-group
+{
+    margin-bottom: 1rem;
+}
+
+.password-help
+{
+    margin-top: 0.45rem;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+}
+
+.password-help ul
+{
+    margin: 0.35rem 0 0 1.25rem;
+}
+
+.password-field-error
+{
+    margin-top: 0.35rem;
+    color: var(--color-danger);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.password-form .btn-citu-primary
+{
+    margin-top: 0.5rem;
+}
+
+body.dark-mode .password-section h2
+{
+    color: var(--color-text-main);
+}

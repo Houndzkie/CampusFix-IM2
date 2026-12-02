@@ -11,3 +11,12 @@ class AuthenticationPageTests(TestCase):
 
             self.assertEqual(response.status_code, 200)
             self.assertNotContains(response, f'href="{create_url}"')
+
+    def test_admin_login_url_redirects_to_the_regular_login_page(self):
+        response = self.client.get("/admin/login/?next=/admin/")
+
+        self.assertRedirects(
+            response,
+            reverse("login:login"),
+            fetch_redirect_response=False,
+        )
