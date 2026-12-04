@@ -134,7 +134,7 @@ DANO_FINAL_PROJECT/ Submitted project screenshots and evidence
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.12 or newer
 - pip
 
 ## Local Setup
@@ -192,6 +192,11 @@ Open:
 - Django admin: http://127.0.0.1:8000/admin/
 
 Sign in through the regular CampusFix login page. Active staff accounts with the administrator role and superusers see an **Admin Dashboard** shortcut beside **New Ticket**. If an unauthenticated user opens `/admin/`, they are sent to the regular login page first.
+
+The submission ZIP uses the included migrations to create a fresh local SQLite
+database on first setup; it does not depend on a pre-populated database or a
+local `.env` file. Uploaded profile and ticket photos are stored in `media/`
+after the app is run.
 
 ## Database Configuration
 
